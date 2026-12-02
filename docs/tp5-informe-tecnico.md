@@ -20,7 +20,7 @@ Si cualquier paso falla, el job queda en rojo y el commit queda marcado como fal
 ## 2. Métrica elegida y medición ANTES
 Se eligieron dos métricas, medidas siempre con el mismo comando (`npm run test:cobertura`, sobre `js/logica.js`):
 
-1. **Cobertura de pruebas** (líneas / ramas / funciones) con el cubridor nativo de Node.
+1. **Cobertura de pruebas** (líneas / ramas / funciones) con el medidor nativo de Node.
 2. **Duplicación de la lectura de hora**: cantidad de apariciones de `hora.split(':')[0]` (el code smell elegido), contadas con `grep -c "split(':')" js/logica.js`.
 
 **ANTES** (commit `f01264d`, evidencia en `docs/evidencia/cobertura-antes.txt`): 20 pruebas OK; `logica.js` **98,04 % líneas / 100 % ramas / 91,67 % funciones** (sin cubrir líneas 14-15, el método abstracto que lanza error); **4** apariciones de la lectura duplicada.
@@ -106,4 +106,4 @@ Commits en la rama `tp5-ci-refactor` (verificables en GitHub → Commits):
 
 **Ejecución local equivalente al pipeline** (salida completa en `docs/evidencia/`): 23/23 pruebas OK y cobertura 100 % en el commit final; 20/20 OK y 98,04 % en la línea base.
 
-**Evidencia de ejecución del pipeline en GitHub Actions:** *(pegar aquí el enlace a la corrida en la pestaña Actions y una captura de pantalla; ver README, sección TP 5, para el paso a paso. Corrida en verde esperada para los commits 1, 2 y 3; para mostrar un caso de falla se puede ver el ejemplo de mutación de la sección 3.)*
+**Evidencia de ejecución del pipeline en GitHub Actions:** *(pegar aquí el enlace a la corrida y una captura de pantalla; pestaña Actions del repositorio. Corrida en verde esperada para los commits 1, 2 y 3; para mostrar un caso de falla se puede ver el ejemplo de mutación de la sección 3.)*
