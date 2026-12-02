@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/unitarias.test.js tests/integracion.test.js",
     "test:e2e": "node --test tests/e2e.test.js",
-    "test:todo": "node --test tests/*.test.js"
+    "test:todo": "node --test tests/*.test.js",
+    "test:cobertura": "node --test --experimental-test-coverage tests/unitarias.test.js tests/integracion.test.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

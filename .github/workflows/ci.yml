@@ -1,0 +1,31 @@
+name: CI
+
+# Se ejecuta automáticamente en cada push y en cada pull request, sin intervención manual.
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas unitarias e integración con cobertura
+        run: npm run test:cobertura
+
+      - name: Instalar Chromium para la prueba E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: Prueba funcional E2E
+        run: npm run test:e2e

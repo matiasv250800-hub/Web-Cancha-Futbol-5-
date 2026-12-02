@@ -8,27 +8,33 @@ const MENSAJES = {
   reservaRegistrada: 'Reserva registrada correctamente.'
 };
 
-// Patrón Strategy: cada política define cómo calcular el precio de una reserva.
+const HORA_INICIO_NOCTURNA = 18;
+const RECARGO_NOCTURNO = 5000;
+
+// Única función que interpreta "HH:MM" como número de hora (antes estaba repetida 4 veces).
+function horaANumero(hora) {
+  return Number(hora.split(':')[0]);
+}
+
+// Patrón Strategy: cada política define su precio base; la regla de recargo
+// nocturno y el cálculo total viven en un solo lugar.
 class EstrategiaPrecio {
+  constructor(precioBasePorHora) {
+    this.precioBasePorHora = precioBasePorHora;
+  }
+
   calcular(hora, duracion) {
-    throw new Error('La estrategia debe implementar calcular().');
+    const recargo = horaANumero(hora) >= HORA_INICIO_NOCTURNA ? RECARGO_NOCTURNO : 0;
+    return (this.precioBasePorHora + recargo) * Number(duracion);
   }
 }
 
 class PrecioDiaSemana extends EstrategiaPrecio {
-  calcular(hora, duracion) {
-    const horaNumero = Number(hora.split(':')[0]);
-    const precioPorHora = 15000 + (horaNumero >= 18 ? 5000 : 0);
-    return precioPorHora * Number(duracion);
-  }
+  constructor() { super(15000); }
 }
 
 class PrecioFinDeSemana extends EstrategiaPrecio {
-  calcular(hora, duracion) {
-    const horaNumero = Number(hora.split(':')[0]);
-    const precioPorHora = 20000 + (horaNumero >= 18 ? 5000 : 0);
-    return precioPorHora * Number(duracion);
-  }
+  constructor() { super(20000); }
 }
 
 const estrategiaDiaSemana = new PrecioDiaSemana();
@@ -45,14 +51,18 @@ function calcularPrecio(fecha, hora, duracion) {
   return obtenerEstrategiaPrecio(fecha).calcular(hora, duracion);
 }
 
+// Intervalo [inicio, fin) en horas enteras que ocupa una reserva.
+function intervaloDeReserva(reserva) {
+  const inicio = horaANumero(reserva.hora);
+  return { inicio, fin: inicio + Number(reserva.duracion) };
+}
+
 function existeReservaSuperpuesta(reservas, nuevaReserva) {
+  const nuevo = intervaloDeReserva(nuevaReserva);
   return reservas.some((reserva) => {
     if (reserva.cancha !== nuevaReserva.cancha || reserva.fecha !== nuevaReserva.fecha) return false;
-    const inicioNuevo = Number(nuevaReserva.hora.split(':')[0]);
-    const finNuevo = inicioNuevo + Number(nuevaReserva.duracion);
-    const inicioExistente = Number(reserva.hora.split(':')[0]);
-    const finExistente = inicioExistente + Number(reserva.duracion);
-    return inicioNuevo < finExistente && inicioExistente < finNuevo;
+    const existente = intervaloDeReserva(reserva);
+    return nuevo.inicio < existente.fin && existente.inicio < nuevo.fin;
   });
 }
 
