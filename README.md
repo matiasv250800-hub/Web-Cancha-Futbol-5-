@@ -47,3 +47,10 @@ npm run test:e2e                  # prueba funcional E2E
 ```
 
 Resultados, trazabilidad y pendientes en `docs/tp4-reporte-verificacion.md`.
+
+## TP 5: integración continua, refactor y métricas
+
+- Pipeline: `.github/workflows/ci.yml` (se ejecuta en cada push y pull request: `npm ci`, pruebas con cobertura y E2E).
+- Cobertura local: `npm run test:cobertura`.
+- Refactor de la lectura de hora duplicada en `js/logica.js`, con pruebas de caracterización CP-22..CP-24.
+- Informe técnico, métricas antes/después, deuda técnica y reflexión sobre el uso de IA: `docs/tp5-informe-tecnico.md`.
