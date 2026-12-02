@@ -90,3 +90,33 @@ test('CP-16 [RF-04] spy: guardar() escribe en la clave indicada el JSON de las r
   assert.equal(llamadas[0][0], 'clave-x');
   assert.deepEqual(JSON.parse(llamadas[0][1]), [reserva()]);
 });
+
+// ---------- TP5: pruebas de caracterización del refactor (el comportamiento no debe cambiar) ----------
+// Réplica literal de la fórmula ANTERIOR al refactor (con la lectura de hora duplicada).
+function precioReferenciaAnterior(esFinde, hora, duracion) {
+  const horaNumero = Number(hora.split(':')[0]);
+  return ((esFinde ? 20000 : 15000) + (horaNumero >= 18 ? 5000 : 0)) * Number(duracion);
+}
+test('CP-22 [RF-01] refactor: el precio coincide con la fórmula anterior para todas las horas, duraciones y tipos de día', () => {
+  for (const [fecha, esFinde] of [[LUNES, false], [SABADO, true], [DOMINGO, true]]) {
+    for (let h = 16; h <= 23; h++) {
+      for (const d of [1, 2, 3]) {
+        const hora = `${String(h).padStart(2, '0')}:00`;
+        assert.equal(calcularPrecio(fecha, hora, d), precioReferenciaAnterior(esFinde, hora, d), `${fecha} ${hora} ${d}h`);
+      }
+    }
+  }
+});
+test('CP-23 [RF-01] refactor: límite del recargo nocturno (17:00 sin recargo, 18:00 con recargo)', () => {
+  assert.equal(calcularPrecio(LUNES, '17:00', 1), 15000);
+  assert.equal(calcularPrecio(LUNES, '18:00', 1), 20000);
+  assert.equal(calcularPrecio(SABADO, '17:00', 1), 20000);
+  assert.equal(calcularPrecio(SABADO, '18:00', 1), 25000);
+});
+test('CP-24 [RF-02] refactor: reservas contiguas no se superponen y las que se cruzan sí', () => {
+  const base = [reserva({ hora: '20:00', duracion: 2 })];
+  assert.equal(existeReservaSuperpuesta(base, reserva({ hora: '22:00' })), false);
+  assert.equal(existeReservaSuperpuesta(base, reserva({ hora: '18:00', duracion: 2 })), false);
+  assert.equal(existeReservaSuperpuesta(base, reserva({ hora: '21:00' })), true);
+  assert.equal(existeReservaSuperpuesta(base, reserva({ hora: '19:00', duracion: 2 })), true);
+});
